@@ -1,0 +1,80 @@
+.aplicacion h1 {
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: 28px;
+}
+
+.reloj {
+  display: grid;
+  gap: 24px;
+}
+
+.panel-reloj,
+.lista-instantes {
+  padding: 24px;
+  border-radius: 12px;
+  background-color: #fff;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 8%);
+}
+
+.panel-reloj {
+  text-align: center;
+}
+
+.panel-reloj h2,
+.lista-instantes h2 {
+  margin: 0 0 16px;
+  font-size: 20px;
+}
+
+.hora-actual {
+  margin: 24px 0;
+  font-size: clamp(36px, 10vw, 56px);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-reloj button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 6px;
+  background-color: #285d9b;
+  color: #fff;
+  cursor: pointer;
+}
+
+.panel-reloj button:hover {
+  background-color: #1d4778;
+}
+
+.panel-reloj button:focus-visible {
+  outline: 3px solid #285d9b;
+  outline-offset: 4px;
+}
+
+.lista-instantes p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.lista-instantes ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-instantes li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e1e7ef;
+}
+
+.lista-instantes li:last-child {
+  border-bottom: 0;
+}
+
+.lista-instantes strong {
+  font-variant-numeric: tabular-nums;
+}
