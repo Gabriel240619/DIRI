@@ -3,11 +3,33 @@ import ListaInstantes from './ListaInstantes';
 import type { Instante } from './instante';
 import { formatearHora } from './formatearHora';
 
+interface InstanteAlmacenado {
+    id: number;
+    fecha: string;
+}
 
 export default function Reloj() {
 
     const [horaActual, setHoraActual] = useState<Date>(() => new Date());
-    const [instantes, setInstantes] = useState<Instante[]>([]);
+    const [instantes, setInstantes] = useState<Instante[]>(() => {
+        try {
+            const datosGuardados = localStorage.getItem('instantes');
+
+            if (datosGuardados === null) {
+                return [];
+            }
+
+            const instantesGuardados: InstanteAlmacenado[] = JSON.parse(datosGuardados);
+
+            return instantesGuardados.map((instante) => ({
+                id: instante.id,
+                fecha: new Date(instante.fecha),
+            }));
+        } catch (error) {
+            console.error('No se pudieron recuperar los instantes:', error);
+            return [];
+        }
+    });
 
     useEffect(() => {
 
@@ -15,6 +37,10 @@ export default function Reloj() {
         return () => { window.clearInterval(intervalo); };
 
     }, []);
+
+    useEffect(() => {
+        localStorage.setItem('instantes', JSON.stringify(instantes));
+    }, [instantes]);
 
     function guardarInstante() {
         
