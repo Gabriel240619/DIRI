@@ -43,16 +43,28 @@ export default function Reloj() {
     }, [instantes]);
 
     function guardarInstante() {
-        
         const fechaGuardada = new Date();
 
-        setInstantes((anteriores) => [
-            ...anteriores,
-            {
-                id: anteriores.length + 1,
-                fecha: fechaGuardada,
-            },
-        ]);
+        setInstantes((anteriores) => {
+            const nuevoId = anteriores.reduce(
+                (maximo, instante) => Math.max(maximo, instante.id),
+                0
+            ) + 1;
+
+            return [
+                ...anteriores,
+                {
+                    id: nuevoId,
+                    fecha: fechaGuardada,
+                },
+            ];
+        });
+    }
+
+    function borrarInstante(id: number) {
+        setInstantes((anteriores) =>
+            anteriores.filter((instante) => instante.id !== id)
+        );
     }
 
     return (
@@ -70,7 +82,10 @@ export default function Reloj() {
                 
             </section>
 
-            <ListaInstantes instantes={instantes} />
+            <ListaInstantes
+                instantes={instantes}
+                onBorrarInstante={borrarInstante}
+            />
         </div>
     );
 }
