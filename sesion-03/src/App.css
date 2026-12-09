@@ -1,0 +1,104 @@
+.menu {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background-color: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+.menu a,
+.submenu a {
+  display: inline-block;
+  padding: 10px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.menu a.active,
+.submenu a.active {
+  background-color: #243247;
+  color: #fff;
+  font-weight: bold;
+}
+
+.aplicacion {
+  width: min(100%, 900px);
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.buscador,
+.filtro {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0;
+}
+
+.fila-busqueda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fila-busqueda input {
+  flex: 1;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+th,
+td {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  text-align: left;
+}
+
+tr.seleccionado {
+  background-color: #dbeafe;
+}
+
+.detalle {
+  margin-top: 24px;
+  padding: 20px;
+  border: 2px solid #285d9b;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.detalle dt {
+  margin-top: 12px;
+  font-weight: bold;
+}
+
+.detalle dd {
+  margin: 4px 0 0;
+}
+
+.submenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+dialog {
+  width: min(90vw, 440px);
+  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+  color: #243247;
+  background-color: #fff;
+}
+
+dialog::backdrop {
+  background-color: rgb(0 0 0 / 50%);
+}
