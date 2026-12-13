@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent } from 'react';
 
 import EnrolmentForm from './components/EnrolmentForm/EnrolmentForm';
 import EnrolList from './components/EnrolList/EnrolList';
@@ -14,13 +14,18 @@ export default function App() {
   const [pgEnrolments, setPGEnrolments] = useState(0);
   const [student, setStudent] = useState<Student>();
 
-  function handleChangeProgram(
-    event: FormEvent<HTMLLIElement>,
-  ): void {
-    const input = event.target as HTMLInputElement;
+  const [editingStudent, setEditingStudent] =
+    useState<EnrolledStudent>();
 
-    if (input.value === 'UG' || input.value === 'PG') {
-      setProgram(input.value);
+  const [message, setMessage] = useState('');
+
+  function handleChangeProgram(
+    event: ChangeEvent<HTMLInputElement>,
+  ): void {
+    const value = event.target.value;
+
+    if (value === 'UG' || value === 'PG') {
+      setProgram(value);
     }
   }
 
@@ -36,12 +41,59 @@ export default function App() {
     return program === 'UG' ? ugEnrolments : pgEnrolments;
   }
 
-  function handleStudentRemoved(student: EnrolledStudent): void {
-    if (student.program === 'UG') {
+  function handleStudentEditing(item: EnrolledStudent): void {
+    setEditingStudent({ ...item });
+    setProgram(item.program);
+    setMessage('');
+  }
+
+  function handleCancelEditing(): void {
+    setEditingStudent(undefined);
+    setMessage('');
+  }
+
+  function handleStudentChanged(updatedStudent: Student): void {
+    if (updatedStudent.id === undefined) {
+      setMessage(
+        `Bienvenido/a ${updatedStudent.firstName} ${updatedStudent.lastName}`,
+      );
+    } else {
+      if (
+        editingStudent !== undefined &&
+        editingStudent.program !== updatedStudent.program
+      ) {
+        if (editingStudent.program === 'UG') {
+          setUGEnrolments((anteriores) => anteriores - 1);
+          setPGEnrolments((anteriores) => anteriores + 1);
+        } else {
+          setPGEnrolments((anteriores) => anteriores - 1);
+          setUGEnrolments((anteriores) => anteriores + 1);
+        }
+      }
+
+      setMessage(
+        `Matrícula actualizada: ${updatedStudent.firstName} ${updatedStudent.lastName}`,
+      );
+    }
+
+    setStudent(updatedStudent);
+    setEditingStudent(undefined);
+  }
+
+  function handleStudentRemoved(item: EnrolledStudent): void {
+    if (item.program === 'UG') {
       setUGEnrolments((anteriores) => anteriores - 1);
     } else {
       setPGEnrolments((anteriores) => anteriores - 1);
     }
+
+    if (editingStudent?.id === item.id) {
+      setEditingStudent(undefined);
+    }
+
+    setMessage(
+      `Matrícula eliminada: ${item.firstName} ${item.lastName}`,
+    );
   }
 
   return (
@@ -50,16 +102,14 @@ export default function App() {
 
       <section className="programs">
         <ul className="ulEnrol">
-          <li
-            className="parentLabels"
-            onChange={handleChangeProgram}
-          >
+          <li className="parentLabels">
             <label className="program-option">
               <input
                 type="radio"
                 value="UG"
                 name="programGroup"
-                defaultChecked
+                checked={program === 'UG'}
+                onChange={handleChangeProgram}
               />
               Grado
             </label>
@@ -69,6 +119,8 @@ export default function App() {
                 type="radio"
                 value="PG"
                 name="programGroup"
+                checked={program === 'PG'}
+                onChange={handleChangeProgram}
               />
               Postgrado
             </label>
@@ -84,10 +136,18 @@ export default function App() {
         chosenProgram={program}
         currentEnrolments={selectedEnrolments()}
         onChangeEnrolments={handleChangeEnrolments}
-        onStudentChanged={setStudent}
+        onStudentChanged={handleStudentChanged}
+        editingStudent={editingStudent}
+        onCancelEditing={handleCancelEditing}
       />
 
-      <EnrolList student={student} onStudentRemoved={handleStudentRemoved} />
+      {message && <p role="status">{message}</p>}
+
+      <EnrolList
+        student={student}
+        onStudentRemoved={handleStudentRemoved}
+        onStudentEditing={handleStudentEditing}
+      />
     </main>
   );
 }

@@ -9,9 +9,10 @@ import { MdEdit, MdDelete } from 'react-icons/md';
 interface EnrolListProps {
   student?: Student;
   onStudentRemoved: (student: EnrolledStudent) => void;
+  onStudentEditing: (student: EnrolledStudent) => void;
 }
 
-export default function EnrolList({ student, onStudentRemoved }: EnrolListProps) {
+export default function EnrolList({ student, onStudentRemoved, onStudentEditing }: EnrolListProps) {
 
   const [items, setItems] = useState<EnrolledStudent[]>([]);
 
@@ -22,7 +23,6 @@ export default function EnrolList({ student, onStudentRemoved }: EnrolListProps)
   useEffect(() => {
     if (
       student === undefined ||
-      student.id !== undefined ||
       lastProcessedStudent.current === student
     ) {
       return;
@@ -30,12 +30,25 @@ export default function EnrolList({ student, onStudentRemoved }: EnrolListProps)
 
     lastProcessedStudent.current = student;
 
-    const nuevo: EnrolledStudent = {
-      ...student,
-      id: crypto.randomUUID(),
-    };
+    if (student.id === undefined) {
+      const nuevo: EnrolledStudent = {
+        ...student,
+        id: crypto.randomUUID(),
+      };
 
-    setItems((anteriores) => [...anteriores, nuevo]);
+      setItems((anteriores) => [...anteriores, nuevo]);
+    } else {
+      const actualizado: EnrolledStudent = {
+        ...student,
+        id: student.id,
+      };
+
+      setItems((anteriores) =>
+        anteriores.map((item) =>
+          item.id === actualizado.id ? actualizado : item,
+        ),
+      );
+    }
   }, [student]);
 
 
@@ -45,6 +58,11 @@ export default function EnrolList({ student, onStudentRemoved }: EnrolListProps)
     );
 
     onStudentRemoved(item);
+  }
+
+
+  function handleEdit(item: EnrolledStudent): void {
+    onStudentEditing(item);
   }
 
 
@@ -72,7 +90,7 @@ export default function EnrolList({ student, onStudentRemoved }: EnrolListProps)
         <div className="row-actions">
           <button
             type="button"
-            disabled
+            onClick={() => handleEdit(item)}
             aria-label={`Editar a ${item.firstName} ${item.lastName}`}
           >
             <MdEdit aria-hidden="true" />
