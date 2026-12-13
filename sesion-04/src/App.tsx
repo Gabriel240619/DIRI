@@ -1,23 +1,39 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
+
 import EnrolmentForm from './components/EnrolmentForm/EnrolmentForm';
+import EnrolList from './components/EnrolList/EnrolList';
+
 import type { Program, Student } from './entities/Student';
+
 import './App.css';
 
 export default function App() {
   const [program, setProgram] = useState<Program>('UG');
+  const [ugEnrolments, setUGEnrolments] = useState(0);
+  const [pgEnrolments, setPGEnrolments] = useState(0);
+  const [student, setStudent] = useState<Student>();
 
-  const [enrolments, setEnrolments] = useState<Record<Program, number>>({
-    UG: 0,
-    PG: 0,
-  });
+  function handleChangeProgram(
+    event: FormEvent<HTMLLIElement>,
+  ): void {
+    const input = event.target as HTMLInputElement;
 
-  function handleStudentChanged(student: Student): string | null {
-    setEnrolments((anteriores) => ({
-      ...anteriores,
-      [student.program]: anteriores[student.program] + 1,
-    }));
+    if (input.value === 'UG' || input.value === 'PG') {
+      setProgram(input.value);
+    }
+  }
 
-    return null;
+  function handleChangeEnrolments(updateEnrolments: number): void {
+    if (program === 'UG') {
+      setUGEnrolments(updateEnrolments);
+    } else {
+      setPGEnrolments(updateEnrolments);
+    }
+  }
+
+  function selectedEnrolments(): number {
+    return program === 'UG' ? ugEnrolments : pgEnrolments;
   }
 
   return (
@@ -25,28 +41,45 @@ export default function App() {
       <h1>Aplicación de matriculación</h1>
 
       <section className="programs">
-        <label htmlFor="program">
-          Selecciona el tipo de estudio:
-        </label>
+        <ul className="ulEnrol">
+          <li
+            className="parentLabels"
+            onChange={handleChangeProgram}
+          >
+            <label className="program-option">
+              <input
+                type="radio"
+                value="UG"
+                name="programGroup"
+                defaultChecked
+              />
+              Grado
+            </label>
 
-        <select
-          id="program"
-          value={program}
-          onChange={(event) =>
-            setProgram(event.target.value as Program)
-          }
-        >
-          <option value="UG">Grado</option>
-          <option value="PG">Postgrado</option>
-        </select>
+            <label className="program-option">
+              <input
+                type="radio"
+                value="PG"
+                name="programGroup"
+              />
+              Postgrado
+            </label>
+          </li>
 
-        <p>Matriculaciones actuales: {enrolments[program]}</p>
+          <li>
+            Matriculaciones actuales: {selectedEnrolments()}
+          </li>
+        </ul>
       </section>
 
       <EnrolmentForm
         chosenProgram={program}
-        onStudentChanged={handleStudentChanged}
+        currentEnrolments={selectedEnrolments()}
+        onChangeEnrolments={handleChangeEnrolments}
+        onStudentChanged={setStudent}
       />
+
+      <EnrolList student={student} />
     </main>
   );
 }

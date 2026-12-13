@@ -3,7 +3,9 @@ import type { Program, Student } from '../../entities/Student';
 
 interface EnrolmentFormProps {
   chosenProgram: Program;
-  onStudentChanged: (student: Student) => string | null;
+  currentEnrolments: number;
+  onChangeEnrolments: (updateEnrolments: number) => void;
+  onStudentChanged: (student: Student) => void;
 }
 
 interface FormState {
@@ -16,7 +18,7 @@ const initialState: FormState = {
     message: '',
 };
 
-export default function EnrolmentForm({ chosenProgram, onStudentChanged, }: EnrolmentFormProps) {
+export default function EnrolmentForm({ chosenProgram, currentEnrolments, onChangeEnrolments, onStudentChanged }: EnrolmentFormProps) {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const nameInputRef = useRef<HTMLInputElement>(null);
@@ -44,18 +46,13 @@ export default function EnrolmentForm({ chosenProgram, onStudentChanged, }: Enro
             };
         }
 
-        const error = onStudentChanged({
+        onChangeEnrolments(currentEnrolments + 1);
+
+        onStudentChanged({
             firstName: nombre,
             lastName: apellidos,
             program: chosenProgram,
         });
-
-        if (error !== null) {
-            return {
-                error,
-                message: '',
-            };
-        }
 
         setFirstName('');
         setLastName('');

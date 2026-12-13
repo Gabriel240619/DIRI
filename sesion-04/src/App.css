@@ -64,3 +64,24 @@
 [role="alert"] {
   color: #a32020;
 }
+
+.ulEnrol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.parentLabels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.programs .program-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  cursor: pointer;
+}
