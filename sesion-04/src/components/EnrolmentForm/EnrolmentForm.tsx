@@ -1,4 +1,10 @@
 import { useActionState, useRef, useState } from "react";
+import type { Program, Student } from '../../entities/Student';
+
+interface EnrolmentFormProps {
+  chosenProgram: Program;
+  onStudentChanged: (student: Student) => string | null;
+}
 
 interface FormState {
     error: string | null;
@@ -10,7 +16,7 @@ const initialState: FormState = {
     message: '',
 };
 
-export default function EnrolmentForm() {
+export default function EnrolmentForm({ chosenProgram, onStudentChanged, }: EnrolmentFormProps) {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const nameInputRef = useRef<HTMLInputElement>(null);
@@ -38,6 +44,19 @@ export default function EnrolmentForm() {
             };
         }
 
+        const error = onStudentChanged({
+            firstName: nombre,
+            lastName: apellidos,
+            program: chosenProgram,
+        });
+
+        if (error !== null) {
+            return {
+                error,
+                message: '',
+            };
+        }
+
         setFirstName('');
         setLastName('');
         nameInputRef.current?.focus();
@@ -59,7 +78,9 @@ export default function EnrolmentForm() {
 
     return (
         <form className="enrolForm" action={accion}>
-            <h2>Datos del estudiante</h2>
+            <h2>
+                Datos del estudiante — {chosenProgram === 'UG' ? 'Grado' : 'Postgrado'}
+            </h2>
 
             <fieldset disabled={pendiente}>
                 <label htmlFor="fname">Nombre:</label>
