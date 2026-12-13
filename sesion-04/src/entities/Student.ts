@@ -10,3 +10,8 @@ export interface Student {
 export type EnrolledStudent = Student & {
     id: string;
 };
+
+export type StudentFormValues = Pick<
+  Student,
+  'firstName' | 'lastName'
+>;

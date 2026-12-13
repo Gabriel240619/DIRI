@@ -1,12 +1,15 @@
-import { useActionState, useEffect, useRef, useState } from 'react';
-import type { EnrolledStudent, Program, Student } from '../../entities/Student';
+import { useActionState, useEffect, useRef } from 'react';
+
+import type { Program, StudentFormValues } from '../../entities/Student';
 
 interface EnrolmentFormProps {
   chosenProgram: Program;
-  currentEnrolments: number;
-  onChangeEnrolments: (updateEnrolments: number) => void;
-  onStudentChanged: (student: Student) => void;
-  editingStudent?: EnrolledStudent;
+  firstName: string;
+  lastName: string;
+  btnTitle: string;
+  onFirstNameChange: (value: string) => void;
+  onLastNameChange: (value: string) => void;
+  onStudentChanged: (values: StudentFormValues) => string | null;
   onCancelEditing: () => void;
 }
 
@@ -20,87 +23,30 @@ const initialState: FormState = {
 
 export default function EnrolmentForm({
   chosenProgram,
-  currentEnrolments,
-  onChangeEnrolments,
+  firstName,
+  lastName,
+  btnTitle,
+  onFirstNameChange,
+  onLastNameChange,
   onStudentChanged,
-  editingStudent,
   onCancelEditing,
 }: EnrolmentFormProps) {
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [editingStudentID, setEditingStudentID] =
-    useState<string>();
-
-  const [btnTitle, setBtnTitle] = useState('Registrar');
-  const [showError, setShowError] = useState(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setEditingStudentID(editingStudent?.id);
-    setFirstName(editingStudent?.firstName ?? '');
-    setLastName(editingStudent?.lastName ?? '');
-
-    setBtnTitle(
-      editingStudent === undefined ? 'Registrar' : 'Actualizar',
-    );
-
-    setShowError(false);
     nameInputRef.current?.focus();
-  }, [editingStudent]);
-
-  function limpiar(): void {
-    setEditingStudentID(undefined);
-    setFirstName('');
-    setLastName('');
-    setBtnTitle('Registrar');
-    setShowError(false);
-    nameInputRef.current?.focus();
-  }
-
-  function cancelar(): void {
-    limpiar();
-    onCancelEditing();
-  }
+  }, []);
 
   function registrar(
     _previousState: FormState,
     datos: FormData,
   ): FormState {
-    const nombre = String(datos.get('fname') ?? '').trim();
-    const apellidos = String(datos.get('lname') ?? '').trim();
-
-    if (nombre.length < 3) {
-      setShowError(true);
-
-      return {
-        error: 'El nombre debe tener al menos 3 caracteres',
-      };
-    }
-
-    if (!apellidos) {
-      setShowError(true);
-
-      return {
-        error: 'El apellido es obligatorio',
-      };
-    }
-
-    if (editingStudentID === undefined) {
-      onChangeEnrolments(currentEnrolments + 1);
-    }
-
-    onStudentChanged({
-      id: editingStudentID,
-      firstName: nombre,
-      lastName: apellidos,
-      program: chosenProgram,
+    const error = onStudentChanged({
+      firstName: String(datos.get('fname') ?? ''),
+      lastName: String(datos.get('lname') ?? ''),
     });
 
-    limpiar();
-
-    return {
-      error: null,
-    };
+    return { error };
   }
 
   const [estado, accion, pendiente] = useActionState(
@@ -123,7 +69,9 @@ export default function EnrolmentForm({
           name="fname"
           type="text"
           value={firstName}
-          onChange={(event) => setFirstName(event.target.value)}
+          onChange={(event) =>
+            onFirstNameChange(event.target.value)
+          }
           required
         />
 
@@ -133,7 +81,9 @@ export default function EnrolmentForm({
           name="lname"
           type="text"
           value={lastName}
-          onChange={(event) => setLastName(event.target.value)}
+          onChange={(event) =>
+            onLastNameChange(event.target.value)
+          }
           required
         />
 
@@ -142,13 +92,16 @@ export default function EnrolmentForm({
             {pendiente ? 'Guardando...' : btnTitle}
           </button>
 
-          <button type="button" onClick={cancelar}>
+          <button
+            type="button"
+            onClick={onCancelEditing}
+          >
             Cancelar
           </button>
         </div>
       </fieldset>
 
-      {showError && estado.error && (
+      {estado.error && (
         <p role="alert">{estado.error}</p>
       )}
     </form>
