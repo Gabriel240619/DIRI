@@ -4,7 +4,7 @@ import type { FormEvent } from 'react';
 import EnrolmentForm from './components/EnrolmentForm/EnrolmentForm';
 import EnrolList from './components/EnrolList/EnrolList';
 
-import type { Program, Student } from './entities/Student';
+import type { EnrolledStudent, Program, Student } from './entities/Student';
 
 import './App.css';
 
@@ -34,6 +34,14 @@ export default function App() {
 
   function selectedEnrolments(): number {
     return program === 'UG' ? ugEnrolments : pgEnrolments;
+  }
+
+  function handleStudentRemoved(student: EnrolledStudent): void {
+    if (student.program === 'UG') {
+      setUGEnrolments((anteriores) => anteriores - 1);
+    } else {
+      setPGEnrolments((anteriores) => anteriores - 1);
+    }
   }
 
   return (
@@ -79,7 +87,7 @@ export default function App() {
         onStudentChanged={setStudent}
       />
 
-      <EnrolList student={student} />
+      <EnrolList student={student} onStudentRemoved={handleStudentRemoved} />
     </main>
   );
 }

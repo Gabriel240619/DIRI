@@ -4,11 +4,14 @@ import { DataGrid, DataGridHeader, DataGridHeaderCell, DataGridBody, DataGridRow
 import type { TableColumnDefinition } from '@fluentui/react-components';
 import type { EnrolledStudent, Student } from '../../entities/Student';
 
+import { MdEdit, MdDelete } from 'react-icons/md';
+
 interface EnrolListProps {
   student?: Student;
+  onStudentRemoved: (student: EnrolledStudent) => void;
 }
 
-export default function EnrolList({ student }: EnrolListProps) {
+export default function EnrolList({ student, onStudentRemoved }: EnrolListProps) {
 
   const [items, setItems] = useState<EnrolledStudent[]>([]);
 
@@ -36,6 +39,15 @@ export default function EnrolList({ student }: EnrolListProps) {
   }, [student]);
 
 
+  function handleDelete(item: EnrolledStudent): void {
+    setItems((anteriores) =>
+      anteriores.filter((student) => student.id !== item.id),
+    );
+
+    onStudentRemoved(item);
+  }
+
+
   const columns: TableColumnDefinition<EnrolledStudent>[] = [
     createTableColumn<EnrolledStudent>({
       columnId: 'firstName',
@@ -52,6 +64,31 @@ export default function EnrolList({ student }: EnrolListProps) {
       renderHeaderCell: () => 'Estudios',
       renderCell: (item) =>
         item.program === 'UG' ? 'Grado' : 'Postgrado',
+    }),
+    createTableColumn<EnrolledStudent>({
+      columnId: 'actions',
+      renderHeaderCell: () => 'Acciones',
+      renderCell: (item) => (
+        <div className="row-actions">
+          <button
+            type="button"
+            disabled
+            aria-label={`Editar a ${item.firstName} ${item.lastName}`}
+          >
+            <MdEdit aria-hidden="true" />
+            Editar
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleDelete(item)}
+            aria-label={`Borrar a ${item.firstName} ${item.lastName}`}
+          >
+            <MdDelete aria-hidden="true" />
+            Borrar
+          </button>
+        </div>
+      ),
     }),
   ];
 
