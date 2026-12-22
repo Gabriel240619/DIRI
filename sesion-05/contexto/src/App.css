@@ -1,0 +1,64 @@
+.App {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+button {
+  padding: 8px 14px;
+}
+
+.toggleButton {
+  margin-bottom: 16px;
+}
+
+.ulApp,
+.ulFoods {
+  list-style: none;
+  padding: 0;
+}
+
+.liApp,
+.liFoods,
+.foodOrder {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: white;
+}
+
+.liApp {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.liFoods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.foodImg {
+  width: 180px;
+  max-width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.foodItem {
+  flex: 1;
+  min-width: 180px;
+}
+
+.foodOrder input {
+  width: 80px;
+  margin-left: 12px;
+  padding: 6px;
+}
+
+.foodOrder > button {
+  margin-top: 16px;
+}
