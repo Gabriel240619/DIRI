@@ -1,0 +1,28 @@
+#root {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+button {
+  padding: 10px 20px;
+  margin-bottom: 20px;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+
+button:hover {
+  background-color: #1d4ed8;
+}
+
+#root > div > div > div {
+  padding: 6px 12px;
+  background-color: white;
+  border-bottom: 1px solid #ddd;
+}
